@@ -12,7 +12,21 @@ export class UserRepository extends BaseRepository<User, UserQueryDto> {
             query?.page,
             query?.limit
         );
-        console.log("UserRepository.findAll query:", query?.ofValidationStatus);
+        const rawStatus = query?.ofValidationStatus;
+
+        const hasValidationStatus =
+            rawStatus !== undefined &&
+            rawStatus !== null &&
+            String(rawStatus) !== '';
+
+        const parsedNumber = hasValidationStatus ? Number(rawStatus) : NaN;
+        const validationStatusBool =
+            parsedNumber === 1 || String(rawStatus).toLowerCase() === 'true'
+                ? true
+                : parsedNumber === 0 || String(rawStatus).toLowerCase() === 'false'
+                    ? false
+                    : undefined;
+
         const where: Prisma.UserWhereInput = {
             ...(query?.search
                 ? {
@@ -20,13 +34,11 @@ export class UserRepository extends BaseRepository<User, UserQueryDto> {
                         {
                             email: {
                                 contains: query.search,
-
                             },
                         },
                         {
                             userName: {
                                 contains: query.search,
-
                             },
                         },
                     ],
@@ -37,9 +49,9 @@ export class UserRepository extends BaseRepository<User, UserQueryDto> {
                     rol: query.ofRol,
                 }
                 : {}),
-            ...(query?.ofValidationStatus
+            ...(validationStatusBool !== undefined
                 ? {
-                    validationStatus: query.ofValidationStatus,
+                    validationStatus: validationStatusBool,
                 }
                 : {}),
         };

@@ -24,5 +24,5 @@ export interface UpdateUserDto {
 export interface UsersQuery extends BaseQuery {
   sortBy?: 'userName' | 'email' | 'rol' | 'id_user';
   ofRol?: EnumRol;
-  ofValidationStatus?: "1" | "0";
+  ofValidationStatus?: 1 | 0;
 }

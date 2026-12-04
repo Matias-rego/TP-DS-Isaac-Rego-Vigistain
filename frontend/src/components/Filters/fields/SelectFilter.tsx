@@ -4,12 +4,14 @@ import { ChevronDown } from 'lucide-react';
 import { FilterField } from './FilterField';
 import styles from '../Filters.module.css';
 
-export interface FilterOption<T extends string = string> {
+export type FilterOptionValue = string | number;
+
+export interface FilterOption<T extends FilterOptionValue = FilterOptionValue> {
   value: T;
   label: string;
 }
 
-interface SelectFilterProps<T extends string> {
+interface SelectFilterProps<T extends FilterOptionValue> {
   label: string;
   value: T | undefined;
   onChange: (value: T | undefined) => void;
@@ -17,7 +19,7 @@ interface SelectFilterProps<T extends string> {
   placeholder?: string;
 }
 
-export const SelectFilter = <T extends string>({
+export const SelectFilter = <T extends FilterOptionValue>({
   label,
   value,
   onChange,
@@ -27,12 +29,26 @@ export const SelectFilter = <T extends string>({
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value) + 1);
-  const listOptions = [{ value: '' as T | '', label: placeholder }, ...options];
+
+  const hasValue = value !== undefined && value !== '';
+  const selectedIndex = hasValue
+    ? Math.max(0, options.findIndex((option) => option.value === value) + 1)
+    : 0;
+
+  const listOptions: { value: T | ''; label: string }[] = [
+    { value: '', label: placeholder },
+    ...options,
+  ];
+
   const selectedLabel = listOptions[selectedIndex]?.label ?? placeholder;
 
   const chooseOption = (index: number) => {
-    onChange(listOptions[index].value || undefined);
+    const chosen = listOptions[index]?.value;
+    if (chosen === '' || chosen === undefined) {
+      onChange(undefined);
+    } else {
+      onChange(chosen);
+    }
     setOpen(false);
   };
 
@@ -78,7 +94,9 @@ export const SelectFilter = <T extends string>({
             }
           }}
         >
-          <span className={value ? undefined : styles.filterSelectPlaceholder}>{selectedLabel}</span>
+          <span className={hasValue ? undefined : styles.filterSelectPlaceholder}>
+            {selectedLabel}
+          </span>
           <ChevronDown
             size={15}
             aria-hidden="true"
@@ -87,20 +105,29 @@ export const SelectFilter = <T extends string>({
         </button>
         {open && (
           <ul id={listId} className={styles.filterOptions} role="listbox" aria-label={label}>
-            {listOptions.map((option, index) => (
-              <li
-                id={`${listId}-option-${index}`}
-                key={option.value || '__all'}
-                role="option"
-                aria-selected={option.value === (value ?? '')}
-                className={`${styles.filterOption} ${index === activeIndex ? styles.filterOptionActive : ''} ${option.value === (value ?? '') ? styles.filterOptionCurrent : ''}`}
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => chooseOption(index)}
-              >
-                {option.label}
-              </li>
-            ))}
+            {listOptions.map((option, index) => {
+              const isSelected =
+                option.value === ''
+                  ? !hasValue
+                  : value === option.value;
+
+              return (
+                <li
+                  id={`${listId}-option-${index}`}
+                  key={option.value === '' ? '__all' : `${typeof option.value}:${String(option.value)}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  className={`${styles.filterOption} ${
+                    index === activeIndex ? styles.filterOptionActive : ''
+                  } ${isSelected ? styles.filterOptionCurrent : ''}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => chooseOption(index)}
+                >
+                  {option.label}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

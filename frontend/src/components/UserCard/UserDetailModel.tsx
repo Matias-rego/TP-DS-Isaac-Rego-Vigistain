@@ -140,7 +140,7 @@ const UserDetailModal = ({
       statusField="status"
       statusLabel={(value) => (value === true ? "Activo" : "Inactivo")}
       statusTone={(value) => (value === true ? "active" : "inactive")}
-      listTitle="Pedidos asociados"
+      listTitle="" /*Ordenes asociados*/
       items={isUpgrading ? [] : orders}
       itemConfig={isUpgrading ? undefined : orderItemConfig}
       cancelLabel={isUpgrading ? "Cancelar" : "Cerrar"}

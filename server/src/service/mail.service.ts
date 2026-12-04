@@ -118,7 +118,7 @@ async function enviarMailVerificador(direccionEmail: string, tokenVerificacion: 
 
 function crearMailVerificacion(tokenVerificacion: string) {
     const dataToken = parseJwt(tokenVerificacion);
-    const username = dataToken ? dataToken.username : "Usuario";
+    const username = dataToken ? dataToken.userName : "Usuario";
     const validationLink = `${config.FRONTEND_URL}/auth/validateCuenta/${tokenVerificacion}`;
     return `
     <!DOCTYPE html>

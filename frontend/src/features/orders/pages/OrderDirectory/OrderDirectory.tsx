@@ -17,6 +17,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import ConfirmDialog from "@/components/Common/ConfirmDialog/ConfirmDialog";
 import { api,  notifyIfNeeded } from "@/api/client";
 import type { PaginatedResponse } from '@/types/types'
+import { formatDate } from '@/lib/utils';
 
 
 
@@ -89,7 +90,7 @@ const toRow = (order: Order): OrderRow => {
       : `Equipo #${order.id_equipment}`,
     status: (currentStatus?.status ?? 'recibido') as EnumOrderStatus,
     elapsed: formatElapsed(order.dateOfEntry),
-    estimatedDate: order.estimatedDate ,
+    estimatedDate: formatDate(order.estimatedDate) ,
     raw: order,
   };
 };
@@ -210,6 +211,7 @@ const OrderDirectory = () => {
       },
     },
     { key: 'elapsed', label: 'Tiempo' },
+    { key:'estimatedDate', label: 'Fecha Estimada Finalizacion'},
     {
       key: 'actions',
       label: 'Acciones',

@@ -19,7 +19,7 @@ const UserFilters = ({ query, updateQuery }: FiltersProps<UsersQuery>) => {
   return (
     <>
       <SelectFilter
-        label="Tipo de cliente"
+        label="Tipo de usuario"
         value={query.ofRol}
         onChange={(v) => updateQuery({ ofRol: v })}
         options={options}
@@ -30,8 +30,8 @@ const UserFilters = ({ query, updateQuery }: FiltersProps<UsersQuery>) => {
         onChange={(v) => updateQuery({ ofValidationStatus: v })}
         options={
           [
-            { value: "1", label: 'Validado' },
-            { value: "0", label: 'Pendiente de validación' },
+            { value: 1, label: 'Validado' },
+            { value: 0, label: 'Pendiente de validación' },
           ]
         }
       />
@@ -53,6 +53,7 @@ const UsersManagement = () => {
       { key: 'rol', label: 'Rol' },
       //{ key: 'urlPicture', label: 'Foto' },
       { key: 'status', label: 'Estado', render: (c) => (c.status === false ? 'Baja' : 'Activo') },
+      { key: 'validationStatus', label: 'Validacion', render: (c) => (c.validationStatus === false ? 'Pendiente de validacion' : 'Validado') },
     ],
 
     card: { titleField: 'userName', descriptionField: 'email', imageField: 'urlPicture' },
