@@ -195,7 +195,7 @@ export interface Payment {
 export interface AddedCost{
   id_addedCost: string;
   id_budget: string;
-  budget: Budget;
+  budget?: Budget;
   type_addedCost: EnumTypeAddedCost;
   addedCostDescription: string;
   addedCostAmount: number;

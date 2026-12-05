@@ -115,3 +115,10 @@ export function parseJwt<T = Record<string, any>>(token: string): T | null {
     return null;
   }
 }
+export function formatDateAR(isoString: string | Date): string {
+  const date = typeof isoString === "string" ? new Date(isoString) : isoString;
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("es-AR", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }); // "28/10/2026" (o "27/10/2026" si el ISO en UTC cae en la noche del día anterior en ARG)
+}

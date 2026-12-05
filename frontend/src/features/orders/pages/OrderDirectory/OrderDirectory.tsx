@@ -240,7 +240,7 @@ const OrderDirectory = () => {
         <div className={styles.orderSection}>
           <div className={styles.searchOrderSection}>
             <SearchBar<Order>
-              searchPlaceholder="Buscar por ID, cliente, equipo..."
+              searchPlaceholder="Buscar por NroOrden, cliente, equipo..."
               searchEndpoint="/api/orders"
               filters={filters}
               onResults={(results) => setOrders(results.data)}

@@ -53,14 +53,32 @@ export class BudgetRepository extends BaseRepository<Budget, BudgetQueryDto> {
             query?.page,
             query?.limit,
         );
-
+        const searchNumber = query?.search ? Number(query.search) : NaN;
+        const hasValidSearch = Number.isInteger(searchNumber);
+        const where = {
+            AND: [
+                        hasValidSearch
+                            ? {
+                                OR: [
+                                    { nroBudget: searchNumber },
+                                    { order: { nroOrder: searchNumber } },
+                                ],
+                            }
+                            : {},
+                        query?.ofStatus ? { status: query.ofStatus } : {},
+                        query?.ofDateFrom ? { budgetDate: { gte: new Date(query.ofDateFrom) } } : {},
+                        query?.ofDateTo ? { budgetDate: { lte: new Date(query.ofDateTo) } } : {},
+            ],
+        };
         const [data, total] = await Promise.all([
             this.prisma.budget.findMany({
                 skip,
                 take: limit,
+                where,
                 orderBy: (query?.sortBy && query?.sortOrder)
                     ? { [query.sortBy]: query.sortOrder }
                     : undefined,
+                
                 include: budgetInclude,
             }),
 
@@ -150,6 +168,19 @@ export class BudgetRepository extends BaseRepository<Budget, BudgetQueryDto> {
         });
 
         return { id: budget.id_budget };
+    }
+    public async findByIdWithPaymentCount(id_budget: string) {
+    return this.prisma.budget.findUnique({
+        where: { id_budget },
+        include: { _count: { select: { payments: true } } },
+    });
+    }
+
+    public async deleteWithDependencies(id_budget: string): Promise<void> {
+    await this.prisma.$transaction([
+        this.prisma.addedCost.deleteMany({ where: { id_budget } }),
+        this.prisma.budget.delete({ where: { id_budget } }),
+    ]);
     }
 
     private async getLastBudgetNumber() {

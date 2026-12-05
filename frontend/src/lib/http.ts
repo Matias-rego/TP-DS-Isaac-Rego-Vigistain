@@ -1,13 +1,19 @@
 // src/lib/http.ts
-import { BACKEND_URL } from '@/lib/config';
+import { api } from '@/api/client';
 
 interface Options {
   params?: object;
   signal?: AbortSignal;
+  silent?: boolean;        // no mostrar el toast automático
+  authRedirect?: boolean;  // false: un 401 no redirige al login (ej: enlaces públicos)
 }
 
-const request = async <T>(method: string, path: string, body?: unknown, { params, signal }: Options = {}): Promise<T> => {
-
+const request = <T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  { params, ...rest }: Options = {},
+): Promise<T> => {
   const qs = new URLSearchParams();
   Object.entries(params ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -16,31 +22,23 @@ const request = async <T>(method: string, path: string, body?: unknown, { params
   });
   const query = qs.toString() ? `?${qs}` : '';
 
-  const res = await fetch(`${BACKEND_URL}/api/${path}${query}`, {
+  return api<T>(`/api/${path}${query}`, {
+    ...rest,
     method,
-    credentials: 'include',
-    signal,
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
-
-  const data = await res.json().catch(() => undefined);
-
-  if (!res.ok) throw new Error(data?.message ?? `Error ${res.status}`);
-
-  return data as T;
 };
 
 export const http = {
   get: <T>(path: string, options?: Options) =>
     request<T>('GET', path, undefined, options),
 
-  post: <T>(path: string, body?: unknown) =>
-    request<T>('POST', path, body),
+  post: <T>(path: string, body?: unknown, options?: Options) =>
+    request<T>('POST', path, body, options),
 
-  put: <T>(path: string, body?: unknown) =>
-    request<T>('PUT', path, body),
+  put: <T>(path: string, body?: unknown, options?: Options) =>
+    request<T>('PUT', path, body, options),
 
-  delete: <T = void>(path: string) =>
-    request<T>('DELETE', path),
+  delete: <T = void>(path: string, options?: Options) =>
+    request<T>('DELETE', path, undefined, options),
 };

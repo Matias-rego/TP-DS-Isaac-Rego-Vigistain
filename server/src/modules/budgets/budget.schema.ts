@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { id, enumSchema } from "@/utils/fields.js";
+import { id, enumSchema, date } from "@/utils/fields.js";
 import { QuerySchema } from "@/shared/common.schema.js";
 import { EnumBudgetStatus } from "@/generated/prisma/browser.js";
 
@@ -21,10 +21,14 @@ export type ModifyBudgetDto = z.infer<typeof modifyBudgetSchema>;
 
 export const budgetQuerySchema = QuerySchema.extend({
     sortBy: enumSchema([
+        "nroBudget",
         "laborCost",
-        "estimatedTotal",
         "status",
-    ], "sortBy").default("estimatedTotal"),
+    ], "sortBy").default("nroBudget"),
+    ofStatus: enumSchema(["pendiente", "aprobado", "rechazado"], "status").optional(),
+    ofDateFrom : date.optional(),
+    ofDateTo : date.optional()
+    
 });
 
 export type BudgetQueryDto = z.infer<typeof budgetQuerySchema>;

@@ -6,7 +6,7 @@ export interface AddedCost {
   id_budget: string;
   type_addedCost: EnumTypeAddedCost;
   addedCostDescription: string;
-  addedCostAmount: number | string;
+  addedCostAmount: number;
 }
 
 export interface CreateAddedCostDto {

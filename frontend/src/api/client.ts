@@ -43,7 +43,9 @@ export async function api<T>(
   let res: Response;
   try {
     res = await fetch(`${BACKEND_URL}${path}`, { credentials: 'include', ...init, headers });
-  } catch {
+  } catch(err) {
+      if (err instanceof Error && err.name === 'AbortError') throw err;
+
     const e = new ApiError('NETWORK_ERROR', 'No se pudo conectar con el servidor', 0);
     if (!silent) {
       notifier.error(e.message);

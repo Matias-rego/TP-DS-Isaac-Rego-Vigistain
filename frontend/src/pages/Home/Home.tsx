@@ -89,6 +89,8 @@ const Home = () => {
     };
   }, [mostrarToast]);
 
+  const isAdmin = usuario?.rol ==='admin';
+
   const esTecnico = usuario?.rol === "tecnico" || usuario?.rol === "admin";
   const ultimasOrdenes = [...ordenes]
     .sort((a, b) => String(b.id_order).localeCompare(String(a.id_order)))
@@ -185,11 +187,12 @@ const Home = () => {
                   <span><Plus size={18} /></span>
                   <strong>Crear nueva orden</strong>
                 </button>
-
-                <button type="button" className={styles.quickPanelItem} onClick={() => navigate('/manageOrder')}>
+              {isAdmin &&(
+                <button type="button" className={styles.quickPanelItem} onClick={() => navigate('/budgetManagement')}>
                   <span><Wallet size={18} /></span>
                   <strong>Ver presupuestos</strong>
                 </button>
+              )}
               </div>
             </div>
           </div>

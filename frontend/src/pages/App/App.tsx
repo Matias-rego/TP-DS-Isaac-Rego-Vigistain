@@ -20,6 +20,7 @@ import ClientsManagement from "@/features/clients/pages/ClientsManagement";
 import { NotificationProvider } from "@/notifications/NotificationProvider";
 import Perfil from "@/features/users/pages/Perfil/Perfil";
 import EditorPerfil from "@/features/users/pages/EditorPerfil/EditorPerfil";
+import BudgetManagement from "@/features/budgets/pages/BudgetManagement/BudgetManagement";
 export const capitalize = (text: string): string => {
   if (!text) return "";
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
@@ -88,6 +89,7 @@ const App = () => {
             <Route path="/gestion" element={<RutaPrivada><Gestion /></RutaPrivada>} />
             <Route path="/perfil" element={<RutaPrivada><Perfil/></RutaPrivada>} /> 
             <Route path="/clientManagement" element={<RutaPrivada><ClientsManagement /></RutaPrivada>} />
+            <Route path="/budgetManagement" element={<RutaPrivada><BudgetManagement/></RutaPrivada>}/>
           </Route>
         </Route>
 

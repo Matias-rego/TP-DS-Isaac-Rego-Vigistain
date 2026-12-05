@@ -6,7 +6,7 @@ export interface PaymentType {
   paymentTypeName: string;
   paymentMethod: EnumPaymentMethod;
   type_of_payment: EnumPaymentType;
-  percentage: number | string;
+  percentage: number;
 }
 
 export interface CreatePaymentTypeDto {

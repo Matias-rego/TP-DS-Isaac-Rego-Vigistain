@@ -2,20 +2,20 @@ import type { BaseQuery } from '@/types/pagination';
 import type { EnumBudgetStatus } from '@/types/types';
 import type { AddedCost } from '@/features/addedCosts/types';
 import type { Payment } from '@/features/payments/types';
+import type{ Order } from '@/types/types';
 
 export interface Budget {
   id_budget: string;
   nroBudget: number;
   id_order: string;
-  laborCost: number | string;
-  discount: number | string;
+  order?: Order;
+  laborCost: number;
+  discount: number;
   status: EnumBudgetStatus;
-  budgetDate: string;
-  clientSuggestion?: string | null;
-  estimatedTotal?: number; // lo agrega toJSON() del backend cuando hay relaciones
-  addedCosts?: AddedCost[];
+  budgetDate: Date;
   payments?: Payment[];
-  order?: unknown; // tipalo con Order si lo necesitás (cuidado con import circular)
+  addedCosts: AddedCost[];
+  clientSuggestion?: string | null;
 }
 
 export interface CreateBudgetDto {
@@ -32,6 +32,9 @@ export interface UpdateBudgetDto {
 
 export interface BudgetsQuery extends BaseQuery {
   sortBy?: 'laborCost' | 'estimatedTotal' | 'status';
+  ofStatus?: EnumBudgetStatus;
+  ofDateFrom?: string;
+  ofDateTo?: string;
 }
 
 // Respuesta pública del cliente (link por mail)

@@ -15,6 +15,11 @@ export function validate(schemas: ValidationSchemas) {
       const result = schema.safeParse(req[part as ReqPart]);
 
       if (!result.success) {
+      console.log(JSON.stringify(result.error.issues, null, 2));
+      // y de paso: details: result.error.issues
+    }
+
+      if (!result.success) {
         errors[part] = z.flattenError(result.error).fieldErrors;
         continue;
       }

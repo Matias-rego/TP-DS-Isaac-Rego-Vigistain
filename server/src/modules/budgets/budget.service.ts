@@ -96,8 +96,21 @@ export class BudgetService {
         });
     }
 
-    delete(id: string): Promise<{ id: string } | undefined> {
-        return this.repo.delete(id);
+    async delete(id: string): Promise<{ id: string } | undefined> {
+        const budget = await this.repo.findByIdWithPaymentCount(id);
+        if(!budget) {
+            throw new NotFoundError('Presupuesto no encontrado');
+        }
+        if(budget.status === "aprobado" || budget.status === "rechazado" ){
+            throw new ConflictError('El presupuesto ya ha sido contestado')
+        }
+        if(budget._count.payments > 0) {
+            throw new ConflictError(
+                'No se puede eliminar un presupuesto que tiene pagos registrados'
+            );
+        }
+        await this.repo.deleteWithDependencies(id);
+        return {id};
     }
     async sumFailureCost(id_order:string): Promise<number>{
         const result = this.repo.sumFailureCosts(id_order);

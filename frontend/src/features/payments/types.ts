@@ -5,8 +5,8 @@ export interface Payment {
   id_payment: string;
   id_payment_type: string;
   id_budget: string;
-  dateOfPayment: string;
-  amount: number | string;
+  dateOfPayment: Date;
+  amount: number;
   paymentType?: PaymentType;
 }
 

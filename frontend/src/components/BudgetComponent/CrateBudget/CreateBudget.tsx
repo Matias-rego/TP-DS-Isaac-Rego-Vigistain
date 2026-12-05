@@ -99,7 +99,7 @@ const CreateBudget = ({ order }: CreateBudgetProps) => {
             ? `${BACKEND_URL}/api/budgets/modifyBudget/${budget.id_budget}`
             : `${BACKEND_URL}/api/budgets`;
 
-        const payload = budget ? { laborCost } : { id_order: order.id_order, laborCost, status: 'pendiente' };
+        const payload = budget ? { laborCost } : { id_order: order.id_order, laborCost };
 
         const response = await fetch(url, {
             method,

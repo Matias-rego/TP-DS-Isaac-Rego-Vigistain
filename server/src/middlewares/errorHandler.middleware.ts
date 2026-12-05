@@ -41,6 +41,11 @@ function normalize(err: BodyParserError): HttpError | null {
 export const errorHandler: ErrorRequestHandler = (err: BodyParserError, req, res, next) => {
     if (res.headersSent) return next(err);
 
+    if (config.NODE_ENV !== 'production') {
+        console.error(`[${req.id}] RAW ERROR:`, err.name, '|', err.message);
+        console.error(err.stack);
+    }
+
     const known = normalize(err);
     const httpError = known ?? new HttpError('Error interno del servidor', 500, 'INTERNAL_ERROR');
 
